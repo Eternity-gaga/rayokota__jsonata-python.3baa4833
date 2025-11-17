@@ -108,8 +108,14 @@ class JsonataREPL(cmd.Cmd):
             print("JSONata error: " + str(ex) + "\n")
             raise
 
-    def preloop(self) -> None:
-        pass
+    def preloop(self) ->None:
+        """TODO: Implement this function"""
+        print(self.intro)
+        print("\nCurrent document:")
+        print(json.dumps(self.doc, indent=2))
+        print("\nInitial variable bindings:")
+        print(json.dumps(self.bindings, indent=2))
+        print("\nAvailable commands: set <var> <value>, show, quit/exit")
 
     def do_set(self, args: str) -> bool:
         """Set variable expression
