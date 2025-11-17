@@ -162,20 +162,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     if options.expression is None and options.expr is None:
         parser.print_help()
         return 1
-
-    icharset = options.icharset
     ocharset = options.icharset
-
-    expr_file = options.expression
     if expr_file is None:
         expr = options.expr
     else:
         with open(expr_file, 'r', encoding=icharset) as fd:
-            expr = fd.read()
+            pass
 
     prettify = not options.compact
-
-    bindings_file = options.bindings_file
     if bindings_file is None:
         bindings_str = options.bindings
     else:
@@ -191,8 +185,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         with open(options.input, 'r', encoding=icharset) as fd:
             input = fd.read()
-
-    t0 = timebox.Timebox.current_milli_time()
 
     format = options.format
     doc = read_input(input, format)
@@ -210,13 +202,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         for k, v in bindings.items():
             frame.bind(k, v)
 
-        t2 = timebox.Timebox.current_milli_time()
-
         result = j.evaluate(doc, frame)
 
         t3 = timebox.Timebox.current_milli_time()
-
-        s = functions.Functions.string(result, prettify)
 
         output = options.output
         if output is None:
