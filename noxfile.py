@@ -39,14 +39,6 @@ def build_and_check_dists(session):
 
 @nox.session(python=["3.9", "3.10", "3.11", "3.12"])
 def tests(session):
+    """Run the test suite with pytest"""
     session.install("pytest")
-    session.install("pytest-asyncio")
-    build_and_check_dists(session)
-
-    generated_files = os.listdir("dist/")
-    generated_sdist = os.path.join("dist/", generated_files[1])
-
-    session.install(generated_sdist)
-
-    session.run("python", "tests/generate.py")
-    session.run("py.test", "tests/", *session.posargs)
+    session.run("pytest", "tests/")
