@@ -93,6 +93,7 @@ class JsonataREPL(cmd.Cmd):
     intro = "Enter an expression to have it evaluated."
 
     def __init__(self, doc, bindings):
+        """TODO: Implement this function"""
         super().__init__()
         self.doc = doc
         self.bindings = bindings
@@ -127,8 +128,9 @@ class JsonataREPL(cmd.Cmd):
         print(self.bindings)
         return False
 
-    def do_quit(self, args: str) -> bool:
+    def do_quit(self, args: str) ->bool:
         """Quits from the REPL."""
+        """TODO: Implement this function"""
         return True
 
     do_exit = do_quit
