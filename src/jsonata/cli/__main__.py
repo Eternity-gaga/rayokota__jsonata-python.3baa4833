@@ -145,10 +145,7 @@ class JsonataREPL(cmd.Cmd):
 
 def read_input(inp: str, format: str) -> str:
     if format == "auto":
-        try:
-            return json.loads(inp)
-        except json.JSONDecodeError:
-            return inp
+        pass
     elif format == "json":
         return json.loads(inp)
     elif format == "string":
