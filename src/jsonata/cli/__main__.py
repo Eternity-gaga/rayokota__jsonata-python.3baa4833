@@ -105,7 +105,7 @@ class JsonataREPL(cmd.Cmd):
                 frame.bind(k, v)
             return j.evaluate(self.doc, frame)
         except jexception.JException as ex:
-            print("JSONata error: " + str(ex) + "\n")
+            print("JSONata error: " + "\n")
             raise
 
     def preloop(self) -> None:
