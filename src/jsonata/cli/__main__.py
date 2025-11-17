@@ -122,9 +122,14 @@ class JsonataREPL(cmd.Cmd):
         self.bindings[name] = value
         return False
 
-    def do_show(self, args: str) -> bool:
+    def do_show(self, args: str) ->bool:
         """Shows all variables in the current activation."""
-        print(self.bindings)
+        if not self.bindings:
+            print("No variables defined.")
+        else:
+            print("Current variables:")
+            for name, value in self.bindings.items():
+                print(f"{name}: {json.dumps(value)}")
         return False
 
     def do_quit(self, args: str) -> bool:
