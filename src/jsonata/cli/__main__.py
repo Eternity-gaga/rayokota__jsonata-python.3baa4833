@@ -93,6 +93,7 @@ class JsonataREPL(cmd.Cmd):
     intro = "Enter an expression to have it evaluated."
 
     def __init__(self, doc, bindings):
+        """TODO: Implement this function"""
         super().__init__()
         self.doc = doc
         self.bindings = bindings
@@ -101,8 +102,6 @@ class JsonataREPL(cmd.Cmd):
         try:
             j = jsonata.Jsonata.jsonata(text)
             frame = j.create_frame()
-            for k, v in self.bindings.items():
-                frame.bind(k, v)
             return j.evaluate(self.doc, frame)
         except jexception.JException as ex:
             print("JSONata error: " + str(ex) + "\n")
@@ -111,15 +110,23 @@ class JsonataREPL(cmd.Cmd):
     def preloop(self) -> None:
         pass
 
-    def do_set(self, args: str) -> bool:
+    def do_set(self, args: str) ->bool:
         """Set variable expression
 
         Evaluates the expression, saves the result as the given variable in the current activation.
         """
-        name, space, args = args.partition(' ')
-        value = json.loads(args)
-        print(value)
-        self.bindings[name] = value
+        parts = args.split(maxsplit=1)
+        if len(parts) != 2:
+            print("Usage: set <variable> <expression>")
+            return False
+    
+        var_name, expression = parts
+        try:
+            result = self.jsonata_eval(expression)
+            self.bindings[var_name] = result
+        except Exception:
+            # Error message already printed by jsonata_eval
+            pass
         return False
 
     def do_show(self, args: str) -> bool:
@@ -127,8 +134,9 @@ class JsonataREPL(cmd.Cmd):
         print(self.bindings)
         return False
 
-    def do_quit(self, args: str) -> bool:
+    def do_quit(self, args: str) ->bool:
         """Quits from the REPL."""
+        """TODO: Implement this function"""
         return True
 
     do_exit = do_quit
@@ -143,16 +151,17 @@ class JsonataREPL(cmd.Cmd):
         return False
 
 
-def read_input(inp: str, format: str) -> str:
-    if format == "auto":
+def read_input(inp: str, format: str) ->str:
+    """TODO: Implement this function"""
+    if format == 'json':
+        return json.loads(inp)
+    elif format == 'string':
+        return inp
+    else:  # auto or unknown format
         try:
             return json.loads(inp)
         except json.JSONDecodeError:
             return inp
-    elif format == "json":
-        return json.loads(inp)
-    elif format == "string":
-        return inp
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -162,20 +171,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     if options.expression is None and options.expr is None:
         parser.print_help()
         return 1
-
-    icharset = options.icharset
     ocharset = options.icharset
-
-    expr_file = options.expression
     if expr_file is None:
         expr = options.expr
     else:
         with open(expr_file, 'r', encoding=icharset) as fd:
-            expr = fd.read()
+            pass
 
     prettify = not options.compact
-
-    bindings_file = options.bindings_file
     if bindings_file is None:
         bindings_str = options.bindings
     else:
@@ -191,8 +194,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         with open(options.input, 'r', encoding=icharset) as fd:
             input = fd.read()
-
-    t0 = timebox.Timebox.current_milli_time()
 
     format = options.format
     doc = read_input(input, format)
@@ -210,13 +211,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         for k, v in bindings.items():
             frame.bind(k, v)
 
-        t2 = timebox.Timebox.current_milli_time()
-
         result = j.evaluate(doc, frame)
 
         t3 = timebox.Timebox.current_milli_time()
-
-        s = functions.Functions.string(result, prettify)
 
         output = options.output
         if output is None:
@@ -228,8 +225,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         t4 = timebox.Timebox.current_milli_time()
 
         if options.time:
-            sys.stderr.write("Performance(millis): total=" + str(t4-t0) + " t(in)=" + str(t1-t0) +
-                             " t(parse)=" + str(t2-t1) + " t(eval)="+str(t3-t2) + " t(out)=" + str(t4-t3) + "\n")
+            sys.stderr.write(str(t4-t3) + str(t1-t0) + " t(in)=" + "Performance(millis): total=" + str(t0-t4) +
+                             " t(parse)=" + str(t1-t2) + " t(eval)="+str(t3-t2) + " t(out)=" + "\n")
     except jexception.JException as ex:
         sys.stderr.write("JSONata error: " + str(ex) + "\n")
         return 1
