@@ -93,6 +93,7 @@ class JsonataREPL(cmd.Cmd):
     intro = "Enter an expression to have it evaluated."
 
     def __init__(self, doc, bindings):
+        """TODO: Implement this function"""
         super().__init__()
         self.doc = doc
         self.bindings = bindings
