@@ -127,8 +127,9 @@ class JsonataREPL(cmd.Cmd):
         print(self.bindings)
         return False
 
-    def do_quit(self, args: str) -> bool:
+    def do_quit(self, args: str) ->bool:
         """Quits from the REPL."""
+        """TODO: Implement this function"""
         return True
 
     do_exit = do_quit
