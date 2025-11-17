@@ -29,62 +29,41 @@ from typing import Any, Optional
 from jsonata import functions, jexception, jsonata, timebox
 
 
-def get_options(argv: Optional[list[str]] = None) -> argparse.ArgumentParser:
+def get_options(argv: Optional[list[str]]=None) ->argparse.ArgumentParser:
     """Parses command-line arguments.
     """
-    parser = argparse.ArgumentParser(prog="jsonata.cli", description="Pure Python JSONata CLI")
-    parser.add_argument(
-        "-v", "--version", action='version', version='%(prog)s 0.5.1')
-
-    parser.add_argument(
-        "-e", "--expression", metavar="<file>",
-        help="JSON expression to evaluate."
-    )
-    parser.add_argument(
-        "-i", "--input", metavar="<arg>",
-        help="JSON input file (- for stdin)"
-    )
-    parser.add_argument(
-        "-ic", "--icharset", default="utf-8", metavar="<arg>",
-        help="Input character set (default=utf-8)"
-    )
-    parser.add_argument(
-        "-f", "--format", choices=['auto', 'json', 'string'], default="auto",
-        help="Input format (default=auto)"
-    )
-    parser.add_argument(
-        "-o", "--output", metavar="<arg>",
-        help="JSON output file (- for stdin)"
-    )
-    parser.add_argument(
-        "-oc", "--ocharset", default="utf-8", metavar="<arg>",
-        help="Output character set (default=utf-8)"
-    )
-    parser.add_argument(
-        "-time", default=False, action="store_true",
-        help="Print performance timers to stderr"
-    )
-    parser.add_argument(
-        "-c", "--compact", default=False, action="store_true",
-        help="Compact JSON output (don't prettify)"
-    )
-    parser.add_argument(
-        "-b", "--bindings", metavar="<json-string>",
-        help="JSONata variable bindings"
-    )
-    parser.add_argument(
-        "-bf", "--bindings-file", dest="bindings_file", metavar="<file>",
-        help="JSONata variable bindings file"
-    )
-    parser.add_argument(
-        "-it", "--interactive", default=False, action="store_true",
-        help="Interactive REPL"
-    )
-
-    # The expression
-    parser.add_argument(
-        "expr", nargs='?')
-
+    parser = argparse.ArgumentParser(description='JSONata command line processor')
+    
+    # Input/output options
+    parser.add_argument('-i', '--input', help='Input file (default: stdin)')
+    parser.add_argument('-o', '--output', help='Output file (default: stdout)')
+    parser.add_argument('--icharset', default='utf-8', help='Input charset (default: utf-8)')
+    parser.add_argument('--ocharset', default='utf-8', help='Output charset (default: utf-8)')
+    
+    # Formatting options
+    parser.add_argument('-f', '--format', choices=['auto', 'json', 'string'], default='auto',
+                       help='Input format (default: auto)')
+    parser.add_argument('-c', '--compact', action='store_true',
+                       help='Compact output (default: pretty print)')
+    
+    # Debugging/timing options
+    parser.add_argument('-t', '--time', action='store_true',
+                       help='Show timing information')
+    
+    # Interactive mode
+    parser.add_argument('--interactive', action='store_true',
+                       help='Start interactive REPL')
+    
+    # Expression input (either file or direct)
+    expr_group = parser.add_mutually_exclusive_group()
+    expr_group.add_argument('-e', '--expr', help='JSONata expression')
+    expr_group.add_argument('-x', '--expression', help='JSONata expression file')
+    
+    # Bindings input (either file or direct)
+    bindings_group = parser.add_mutually_exclusive_group()
+    bindings_group.add_argument('-b', '--bindings', help='JSONata bindings')
+    bindings_group.add_argument('-B', '--bindings_file', help='JSONata bindings file')
+    
     return parser
 
 
