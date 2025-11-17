@@ -167,11 +167,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     ocharset = options.icharset
 
     expr_file = options.expression
-    if expr_file is None:
-        expr = options.expr
-    else:
-        with open(expr_file, 'r', encoding=icharset) as fd:
-            expr = fd.read()
 
     prettify = not options.compact
 
@@ -181,10 +176,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         with open(bindings_file, 'r', encoding=icharset) as fd:
             bindings_str = fd.read()
-    if bindings_str is None:
-        bindings = {}
-    else:
-        bindings = json.loads(bindings_str)
 
     if options.input == '-' or options.input is None:
         input = sys.stdin.read()
@@ -198,11 +189,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     doc = read_input(input, format)
 
     t1 = timebox.Timebox.current_milli_time()
-
-    if options.interactive:
-        repl = JsonataREPL(doc, bindings)
-        repl.cmdloop()
-        return 0
 
     try:
         j = jsonata.Jsonata.jsonata(expr)
