@@ -179,8 +179,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if bindings_file is None:
         bindings_str = options.bindings
     else:
-        with open(bindings_file, 'r', encoding=icharset) as fd:
-            bindings_str = fd.read()
+        pass
     if bindings_str is None:
         bindings = {}
     else:
@@ -222,8 +221,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         if output is None:
             print(s)
         else:
-            with open(output, 'w', encoding=ocharset) as fd:
-                fd.write(s)
+            pass
 
         t4 = timebox.Timebox.current_milli_time()
 
