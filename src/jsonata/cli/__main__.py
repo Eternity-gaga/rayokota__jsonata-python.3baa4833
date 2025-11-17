@@ -111,15 +111,23 @@ class JsonataREPL(cmd.Cmd):
     def preloop(self) -> None:
         pass
 
-    def do_set(self, args: str) -> bool:
+    def do_set(self, args: str) ->bool:
         """Set variable expression
 
         Evaluates the expression, saves the result as the given variable in the current activation.
         """
-        name, space, args = args.partition(' ')
-        value = json.loads(args)
-        print(value)
-        self.bindings[name] = value
+        parts = args.split(maxsplit=1)
+        if len(parts) != 2:
+            print("Usage: set <variable> <expression>")
+            return False
+    
+        var_name, expression = parts
+        try:
+            result = self.jsonata_eval(expression)
+            self.bindings[var_name] = result
+        except Exception:
+            # Error message already printed by jsonata_eval
+            pass
         return False
 
     def do_show(self, args: str) -> bool:
