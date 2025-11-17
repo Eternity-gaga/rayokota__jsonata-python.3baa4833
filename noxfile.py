@@ -21,11 +21,11 @@ nox.options.needs_version = ">= 2024.3.2"
 
 @nox.session
 def lint(session):
-    session.install("flake8")
-    session.run(
-        "flake8", "--exclude", ".nox,*.egg,build,data",
-        "--select", "E,W,F", "."
-    )
+    """Run linting checks on the codebase"""
+    session.install("flake8", "black", "isort")
+    session.run("flake8", "jsonata/", "tests/")
+    session.run("black", "--check", "jsonata/", "tests/")
+    session.run("isort", "--check", "jsonata/", "tests/")
 
 
 @nox.session
