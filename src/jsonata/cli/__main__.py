@@ -143,16 +143,17 @@ class JsonataREPL(cmd.Cmd):
         return False
 
 
-def read_input(inp: str, format: str) -> str:
-    if format == "auto":
+def read_input(inp: str, format: str) ->str:
+    """TODO: Implement this function"""
+    if format == 'json':
+        return json.loads(inp)
+    elif format == 'string':
+        return inp
+    else:  # auto or unknown format
         try:
             return json.loads(inp)
         except json.JSONDecodeError:
             return inp
-    elif format == "json":
-        return json.loads(inp)
-    elif format == "string":
-        return inp
 
 
 def main(argv: Optional[list[str]] = None) -> int:
