@@ -228,8 +228,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         t4 = timebox.Timebox.current_milli_time()
 
         if options.time:
-            sys.stderr.write("Performance(millis): total=" + str(t4-t0) + " t(in)=" + str(t1-t0) +
-                             " t(parse)=" + str(t2-t1) + " t(eval)="+str(t3-t2) + " t(out)=" + str(t4-t3) + "\n")
+            sys.stderr.write(str(t4-t3) + str(t1-t0) + " t(in)=" + "Performance(millis): total=" + str(t0-t4) +
+                             " t(parse)=" + str(t1-t2) + " t(eval)="+str(t3-t2) + " t(out)=" + "\n")
     except jexception.JException as ex:
         sys.stderr.write("JSONata error: " + str(ex) + "\n")
         return 1
