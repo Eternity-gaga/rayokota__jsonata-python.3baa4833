@@ -155,86 +155,83 @@ def read_input(inp: str, format: str) -> str:
         return inp
 
 
-def main(argv: Optional[list[str]] = None) -> int:
-    parser = get_options(argv)
-    options = parser.parse_args(argv)
-
-    if options.expression is None and options.expr is None:
-        parser.print_help()
-        return 1
-
-    icharset = options.icharset
-    ocharset = options.icharset
-
-    expr_file = options.expression
-    if expr_file is None:
-        expr = options.expr
-    else:
-        with open(expr_file, 'r', encoding=icharset) as fd:
-            expr = fd.read()
-
-    prettify = not options.compact
-
-    bindings_file = options.bindings_file
-    if bindings_file is None:
-        bindings_str = options.bindings
-    else:
-        with open(bindings_file, 'r', encoding=icharset) as fd:
-            bindings_str = fd.read()
-    if bindings_str is None:
-        bindings = {}
-    else:
-        bindings = json.loads(bindings_str)
-
-    if options.input == '-' or options.input is None:
-        input = sys.stdin.read()
-    else:
-        with open(options.input, 'r', encoding=icharset) as fd:
-            input = fd.read()
-
-    t0 = timebox.Timebox.current_milli_time()
-
-    format = options.format
-    doc = read_input(input, format)
-
-    t1 = timebox.Timebox.current_milli_time()
-
-    if options.interactive:
-        repl = JsonataREPL(doc, bindings)
-        repl.cmdloop()
-        return 0
-
+def main(argv: Optional[list[str]]=None) ->int:
+    """Main entry point for JSONata CLI"""
     try:
-        j = jsonata.Jsonata.jsonata(expr)
-        frame = j.create_frame()
-        for k, v in bindings.items():
-            frame.bind(k, v)
-
-        t2 = timebox.Timebox.current_milli_time()
-
-        result = j.evaluate(doc, frame)
-
-        t3 = timebox.Timebox.current_milli_time()
-
-        s = functions.Functions.string(result, prettify)
-
-        output = options.output
-        if output is None:
-            print(s)
-        else:
-            with open(output, 'w', encoding=ocharset) as fd:
-                fd.write(s)
-
-        t4 = timebox.Timebox.current_milli_time()
-
-        if options.time:
-            sys.stderr.write("Performance(millis): total=" + str(t4-t0) + " t(in)=" + str(t1-t0) +
-                             " t(parse)=" + str(t2-t1) + " t(eval)="+str(t3-t2) + " t(out)=" + str(t4-t3) + "\n")
-    except jexception.JException as ex:
-        sys.stderr.write("JSONata error: " + str(ex) + "\n")
+        parser = get_options(argv)
+        args = parser.parse_args(argv)
+        
+        # Read input
+        doc = None
+        if args.input:
+            if args.input == '-':
+                inp = sys.stdin.read()
+            else:
+                with open(args.input, 'r', encoding=args.icharset) as f:
+                    inp = f.read()
+            doc = read_input(inp, args.format)
+        
+        # Read expression
+        expr = None
+        if args.expression:
+            with open(args.expression, 'r', encoding=args.icharset) as f:
+                expr = f.read()
+        elif args.expr:
+            expr = args.expr
+        
+        # Read bindings
+        bindings = {}
+        if args.bindings:
+            bindings = json.loads(args.bindings)
+        elif args.bindings_file:
+            with open(args.bindings_file, 'r', encoding=args.icharset) as f:
+                bindings = json.loads(f.read())
+        
+        # Interactive mode
+        if args.interactive:
+            if doc is None:
+                doc = {}
+            JsonataREPL(doc, bindings).cmdloop()
+            return 0
+        
+        # Process expression
+        if expr:
+            j = jsonata.Jsonata.jsonata(expr)
+            frame = j.create_frame()
+            for k, v in bindings.items():
+                frame.bind(k, v)
+            
+            if args.time:
+                with timebox.timebox():
+                    result = j.evaluate(doc, frame)
+            else:
+                result = j.evaluate(doc, frame)
+            
+            # Output result
+            output = json.dumps(result, indent=None if args.compact else 2)
+            if args.output:
+                if args.output == '-':
+                    print(output)
+                else:
+                    with open(args.output, 'w', encoding=args.ocharset) as f:
+                        f.write(output)
+            else:
+                print(output)
+        
+        return 0
+    
+    except jexception.JException as e:
+        print(f"JSONata error: {str(e)}", file=sys.stderr)
         return 1
-
-    return 0
+    except json.JSONDecodeError as e:
+        print(f"JSON parse error: {str(e)}", file=sys.stderr)
+        return 1
+    except FileNotFoundError as e:
+        print(f"File not found: {str(e)}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"Error: {str(e)}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
