@@ -101,8 +101,6 @@ class JsonataREPL(cmd.Cmd):
         try:
             j = jsonata.Jsonata.jsonata(text)
             frame = j.create_frame()
-            for k, v in self.bindings.items():
-                frame.bind(k, v)
             return j.evaluate(self.doc, frame)
         except jexception.JException as ex:
             print("JSONata error: " + str(ex) + "\n")
