@@ -89,70 +89,76 @@ def get_options(argv: Optional[list[str]] = None) -> argparse.ArgumentParser:
 
 
 class JsonataREPL(cmd.Cmd):
-    prompt = "JSONata> "
-    intro = "Enter an expression to have it evaluated."
+    prompt = 'JSONata> '
+    intro = 'Enter an expression to have it evaluated.'
 
     def __init__(self, doc, bindings):
+        """Initialize the REPL with document and bindings"""
         super().__init__()
         self.doc = doc
-        self.bindings = bindings
+        self.bindings = bindings.copy() if bindings else {}
+        self.frame = None
 
     def jsonata_eval(self, text: str) -> Optional[Any]:
+        """Evaluate JSONata expression with current bindings"""
         try:
             j = jsonata.Jsonata.jsonata(text)
-            frame = j.create_frame()
+            self.frame = j.create_frame()
             for k, v in self.bindings.items():
-                frame.bind(k, v)
-            return j.evaluate(self.doc, frame)
+                self.frame.bind(k, v)
+            return j.evaluate(self.doc, self.frame)
         except jexception.JException as ex:
-            print("JSONata error: " + str(ex) + "\n")
-            raise
+            print(f"Error: {ex}")
+            return None
 
     def preloop(self) -> None:
-        pass
+        """Print intro message"""
+        print(self.intro)
 
     def do_set(self, args: str) -> bool:
         """Set variable expression
 
         Evaluates the expression, saves the result as the given variable in the current activation.
         """
-        name, space, args = args.partition(' ')
-        value = json.loads(args)
-        print(value)
-        self.bindings[name] = value
+        parts = args.split('=', 1)
+        if len(parts) != 2:
+            print("Usage: set <variable>=<expression>")
+            return False
+        
+        var, expr = parts[0].strip(), parts[1].strip()
+        result = self.jsonata_eval(expr)
+        if result is not None:
+            self.bindings[var] = result
+            print(f"Set {var} = {result}")
         return False
 
     def do_show(self, args: str) -> bool:
         """Shows all variables in the current activation."""
-        print(self.bindings)
+        if not self.bindings:
+            print("No variables defined")
+        else:
+            for k, v in self.bindings.items():
+                print(f"{k} = {v}")
         return False
 
     def do_quit(self, args: str) -> bool:
         """Quits from the REPL."""
+        print("Goodbye!")
         return True
-
     do_exit = do_quit
 
     def default(self, args: str) -> bool:
         """Evaluate an expression."""
-        try:
-            value = self.jsonata_eval(args)
-            print(value)
-        except Exception as ex:
-            pass
+        if not args.strip():
+            return False
+        result = self.jsonata_eval(args)
+        if result is not None:
+            print(functions.Functions.string(result, True))
         return False
 
 
 def read_input(inp: str, format: str) -> str:
-    if format == "auto":
-        try:
-            return json.loads(inp)
-        except json.JSONDecodeError:
-            return inp
-    elif format == "json":
-        return json.loads(inp)
-    elif format == "string":
-        return inp
+    pass
 
 
 def main(argv: Optional[list[str]] = None) -> int:
