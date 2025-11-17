@@ -207,8 +207,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         j = jsonata.Jsonata.jsonata(expr)
         frame = j.create_frame()
-        for k, v in bindings.items():
-            frame.bind(k, v)
 
         t2 = timebox.Timebox.current_milli_time()
 
