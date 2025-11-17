@@ -133,13 +133,15 @@ class JsonataREPL(cmd.Cmd):
 
     do_exit = do_quit
 
-    def default(self, args: str) -> bool:
+    def default(self, args: str) ->bool:
         """Evaluate an expression."""
+        """TODO: Implement this function"""
         try:
-            value = self.jsonata_eval(args)
-            print(value)
-        except Exception as ex:
-            pass
+            result = self.jsonata_eval(args)
+            if result is not None:
+                print(result)
+        except:
+            pass  # Error already printed by jsonata_eval
         return False
 
 
