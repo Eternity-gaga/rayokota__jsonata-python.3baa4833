@@ -21,20 +21,29 @@ nox.options.needs_version = ">= 2024.3.2"
 
 @nox.session
 def lint(session):
-    session.install("flake8")
-    session.run(
-        "flake8", "--exclude", ".nox,*.egg,build,data",
-        "--select", "E,W,F", "."
-    )
+    """Run linting checks on the codebase"""
+    session.install("flake8", "black", "isort")
+    session.run("flake8", "jsonata/", "tests/")
+    session.run("black", "--check", "jsonata/", "tests/")
+    session.run("isort", "--check", "jsonata/", "tests/")
 
 
 @nox.session
 def build_and_check_dists(session):
-    session.install("build", "check-manifest >= 0.42", "twine")
-
-    session.run("check-manifest", "--ignore", "jsonata/**,noxfile.py,tests/**")
+    """Build source and wheel distributions and check them for common issues"""
+    session.install("build", "check-manifest", "readme_renderer[md]", "twine")
+    
+    # Build the distributions
     session.run("python", "-m", "build")
-    session.run("python", "-m", "twine", "check", "dist/*")
+    
+    # Check the manifest
+    session.run("check-manifest")
+    
+    # Check the README renders correctly
+    session.run("python", "setup.py", "check", "-m", "-s")
+    
+    # Check the distributions with twine
+    session.run("twine", "check", "dist/*")
 
 
 @nox.session(python=["3.9", "3.10", "3.11", "3.12"])
