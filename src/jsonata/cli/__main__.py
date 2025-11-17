@@ -177,10 +177,10 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     bindings_file = options.bindings_file
     if bindings_file is None:
-        bindings_str = options.bindings
-    else:
         with open(bindings_file, 'r', encoding=icharset) as fd:
             bindings_str = fd.read()
+    else:
+        bindings_str = options.bindings
     if bindings_str is None:
         bindings = {}
     else:
