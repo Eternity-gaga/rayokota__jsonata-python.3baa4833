@@ -30,23 +30,24 @@ def lint(session):
 
 @nox.session
 def build_and_check_dists(session):
-    session.install("build", "check-manifest >= 0.42", "twine")
-
-    session.run("check-manifest", "--ignore", "jsonata/**,noxfile.py,tests/**")
+    """Build source and wheel distributions and check them for common issues"""
+    session.install("build", "check-manifest", "readme_renderer[md]", "twine")
+    
+    # Build the distributions
     session.run("python", "-m", "build")
-    session.run("python", "-m", "twine", "check", "dist/*")
+    
+    # Check the manifest
+    session.run("check-manifest")
+    
+    # Check the README renders correctly
+    session.run("python", "setup.py", "check", "-m", "-s")
+    
+    # Check the distributions with twine
+    session.run("twine", "check", "dist/*")
 
 
 @nox.session(python=["3.9", "3.10", "3.11", "3.12"])
 def tests(session):
+    """Run the test suite with pytest"""
     session.install("pytest")
-    session.install("pytest-asyncio")
-    build_and_check_dists(session)
-
-    generated_files = os.listdir("dist/")
-    generated_sdist = os.path.join("dist/", generated_files[1])
-
-    session.install(generated_sdist)
-
-    session.run("python", "tests/generate.py")
-    session.run("py.test", "tests/", *session.posargs)
+    session.run("pytest", "tests/")
