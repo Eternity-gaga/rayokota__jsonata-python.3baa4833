@@ -99,8 +99,6 @@ class JsonataREPL(cmd.Cmd):
 
     def jsonata_eval(self, text: str) -> Optional[Any]:
         try:
-            j = jsonata.Jsonata.jsonata(text)
-            frame = j.create_frame()
             for k, v in self.bindings.items():
                 frame.bind(k, v)
             return j.evaluate(self.doc, frame)
